@@ -1,12 +1,19 @@
-model,feature,importance,importance_share
-random_forest,Wait_P2_P3_min,0.1435542598217433,0.1435542598217433
-random_forest,Crimp_Machine_Lifetime_Hours,0.1425649879094356,0.1425649879094356
-random_forest,Wait_P1_P2_min,0.13306485784280034,0.13306485784280034
-random_forest,Hours_Into_Shift,0.1301329977512997,0.1301329977512997
-random_forest,Hours_Since_Maintenance,0.12162013745482163,0.12162013745482163
-random_forest,Shift,0.10038427865535708,0.10038427865535708
-random_forest,Operator_Experience_Months,0.0752123262733499,0.0752123262733499
-random_forest,Length_Tolerance_Pct,0.048026038077903455,0.048026038077903455
-random_forest,Crimping_Mode,0.04194211179332619,0.04194211179332619
-random_forest,Station_P1_ID,0.03175186002490478,0.03175186002490478
-random_forest,Station_Sub_ID,0.031746144395058,0.031746144395058
+feature,importance,importance_std,importance_share,label,family,model
+Poka_Yoke_Active,0.025208006600784937,0.0069985841548565195,0.3085418031838991,Poka-yoke actif,Contrôles,random_forest
+Control_Type_P1,0.014076740421618984,0.005203260906244825,0.17229695871718628,Contrôle P1,Contrôles,random_forest
+Control_Type_P2,0.013710799967248144,0.00628303590910908,0.16781790849169173,Contrôle P2,Contrôles,random_forest
+Shift,0.0058393011230153165,0.010251670096850676,0.07147207339166643,Équipe (shift),Équipe,random_forest
+Wait_P1_P2_min,0.0046649534858821395,0.0032029576619568107,0.0570982538642414,Attente P1→P2,Attentes,random_forest
+Operator_Experience_Months,0.004625903041525848,0.0030576495394498767,0.056620282927957705,Expérience opérateur,Équipe,random_forest
+Length_Tolerance_Pct,0.004191624309531605,0.001208205454524453,0.05130478356396798,Tolérance de longueur,Machine & usure,random_forest
+P2_Check_Result,0.004017471924620142,0.001842288988010225,0.049173187372316476,Résultat P2,Contrôles,random_forest
+Wait_P2_P3_min,0.0022498094716224327,0.0038773286591967113,0.02753729329684425,Attente P2→P3,Attentes,random_forest
+P3_Check_Result,0.0015311553262917776,0.002871899259165703,0.018741086227499874,Résultat P3,Contrôles,random_forest
+Crimping_Mode,0.0009639791143108645,0.006430478938309644,0.011798943838416431,Mode de sertissage,Machine & usure,random_forest
+P1_Check_Result,0.0006207131115017362,0.0015401370292582202,0.007597425124312321,Résultat P1,Contrôles,random_forest
+Station_Sub_ID,0.0,0.0009737015953239407,0.0,Poste sous-assemblage,Machine & usure,random_forest
+Crimp_Machine_Lifetime_Hours,0.0,0.006073343889705966,0.0,Âge machine de sertissage,Machine & usure,random_forest
+Hours_Into_Shift,0.0,0.00215761967557684,0.0,Heure dans le shift,Équipe,random_forest
+Station_P1_ID,0.0,0.0030196942436654006,0.0,Poste P1,Machine & usure,random_forest
+Hours_Since_Maintenance,0.0,0.001698183393237575,0.0,Heures depuis maintenance,Machine & usure,random_forest
+Control_Type_P3,0.0,0.003688956326888591,0.0,Contrôle P3,Contrôles,random_forest

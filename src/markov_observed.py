@@ -25,6 +25,8 @@ def build_markov_observed(df_obs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
         ("P1", "P2", p1_nok, p2_nok, reach2),
         ("P2", "P3", p2_nok, p3_nok, reach3),
         ("P3", "TEST_NOK", p3_nok, test_fail, tested),
+        # lien direct (saut) : un défaut P1 se retrouve-t-il au test final ?
+        ("P1", "TEST_NOK", p1_nok, test_fail, tested),
     ]
 
     transitions: list[dict[str, object]] = []
@@ -63,6 +65,7 @@ def build_markov_observed(df_obs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
                 "propagation_prob": float(p1) if pd.notna(p1) else np.nan,
                 "baseline_prob_from_ok": float(p0) if pd.notna(p0) else np.nan,
                 "amplification_ratio": amp,
+                "kind": "direct" if (src, dst) == ("P1", "TEST_NOK") else "chain",
             }
         )
 

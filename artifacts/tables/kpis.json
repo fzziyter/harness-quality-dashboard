@@ -1,4 +1,7 @@
 {
+  "n_failed_final": 552,
+  "n_escaped": 412,
+  "escape_share_of_failures": 0.7463768115942029,
   "n_harnesses": 10000,
   "n_tested": 9756,
   "n_reach_p2": 9892,

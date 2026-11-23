@@ -20,7 +20,20 @@ def compute_observed_kpis(df_obs: pd.DataFrame) -> dict[str, float | int]:
         ).sum()
     )
 
+    # Défauts "échappés" : rebutés au test final alors que P1, P2 et P3 étaient OK
+    all_ok = (
+        (df_obs[PHASE_COLS["P1"]].astype(str).str.strip() == "OK")
+        & (df_obs[PHASE_COLS["P2"]].astype(str).str.strip() == "OK")
+        & (df_obs[PHASE_COLS["P3"]].astype(str).str.strip() == "OK")
+    )
+    failed = tested_mask & (df_obs[FINAL_TEST_COL] == 1)
+    n_failed = int(failed.sum())
+    n_escaped = int((failed & all_ok).sum())
+
     return {
+        "n_failed_final": n_failed,
+        "n_escaped": n_escaped,
+        "escape_share_of_failures": (n_escaped / n_failed) if n_failed else float("nan"),
         "n_harnesses": int(len(df_obs)),
         "n_tested": int(tested_mask.sum()),
         "n_reach_p2": int(reach2.sum()),
