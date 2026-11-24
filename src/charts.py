@@ -3,9 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from theme import BLUE, BLUE_LIGHT, DEEP, GRID, NAVY, SLATE, VIOLET
+
 from schema import BARRIER_LABELS_FR
-from theme import BLUE, BLUE_LIGHT, DEEP, GRID, NAVY, SLATE
+from theme import BLUE, BLUE_LIGHT, DEEP, GRID, NAVY, SLATE, VIOLET
 
 FONT = dict(family="Inter, system-ui, sans-serif", size=12, color=NAVY)
 
@@ -110,29 +110,56 @@ def barrier_label(row: pd.Series) -> str:
     return f"{BARRIER_LABELS_FR.get(row['barrier'], row['barrier'])} {row['phase']}"
 
 
-def leakage_bars(barriers: pd.DataFrame, height: int = 330, top: int | None = None) -> go.Figure:
+BARRIER_GROUPS = {
+    "Visual_Operator": "Contrôle visuel (humain)",
+    "Visual_Board": "Contrôle visuel (humain)",
+    "Micrometer_Sample": "Mesure (micromètre, traction)",
+    "Pull_Tester": "Mesure (micromètre, traction)",
+}
+GROUP_COLORS = {
+    "Contrôle visuel (humain)": "#F58220",              # orange
+    "Mesure (micromètre, traction)": "#7C5CE0",          # violet
+    "Contrôle instrumenté / automatique": "#2FAE7B",     # vert
+}
+
+
+def leakage_bars(barriers: pd.DataFrame, height: int = 330, top: int | None = None,
+                 ref: float | None = None) -> go.Figure:
+    """Fuite par barrière, colorée par type de contrôle. `ref` = taux d'échec moyen (ligne pointillée)."""
     fig = go.Figure()
     if barriers.empty:
         return _base_layout(fig, height)
     d = barriers.copy()
     d["label"] = d.apply(barrier_label, axis=1)
+    d["group"] = d["barrier"].map(BARRIER_GROUPS).fillna("Contrôle instrumenté / automatique")
     d = d.sort_values("apparent_leak_rate", ascending=False)
     if top:
         d = d.head(top)
     d = d.sort_values("apparent_leak_rate", ascending=True)
-    colors = [DEEP if v == d["apparent_leak_rate"].max() else BLUE for v in d["apparent_leak_rate"]]
-    fig.add_trace(go.Bar(
-        x=d["apparent_leak_rate"], y=d["label"], orientation="h", marker_color=colors,
-        error_x=dict(type="data", symmetric=False,
-                     array=d["ci95_high"] - d["apparent_leak_rate"],
-                     arrayminus=d["apparent_leak_rate"] - d["ci95_low"],
-                     color=SLATE, thickness=1.2, width=3),
-        customdata=np.stack([d["n_ok_tested"], d["n_final_fail"]], axis=-1),
-        hovertemplate="<b>%{y}</b><br>Fuite : %{x:.1%}<br>%{customdata[1]} défauts sur %{customdata[0]} pièces OK<extra></extra>",
-    ))
+
+    for group, color in GROUP_COLORS.items():
+        g = d[d["group"] == group]
+        if g.empty:
+            continue
+        fig.add_trace(go.Bar(
+            x=g["apparent_leak_rate"], y=g["label"], orientation="h", name=group, marker_color=color,
+            error_x=dict(type="data", symmetric=False,
+                         array=g["ci95_high"] - g["apparent_leak_rate"],
+                         arrayminus=g["apparent_leak_rate"] - g["ci95_low"],
+                         color="#334155", thickness=1.2, width=3),
+            customdata=np.stack([g["n_ok_tested"], g["n_final_fail"]], axis=-1),
+            hovertemplate="<b>%{y}</b><br>Fuite : %{x:.1%}<br>%{customdata[1]} défauts sur %{customdata[0]} pièces OK<extra></extra>",
+        ))
+    if ref is not None:
+        fig.add_vline(x=ref, line_dash="dash", line_color=SLATE,
+                      annotation_text=f"Moyenne {_pct(ref)}", annotation_position="top",
+                      annotation_font_color=SLATE)
     fig.update_xaxes(tickformat=".0%", gridcolor=GRID, zeroline=False, rangemode="tozero")
-    fig.update_yaxes(automargin=True)
-    return _base_layout(fig, height, bargap=0.35)
+    fig.update_yaxes(automargin=True, categoryorder="array", categoryarray=list(d["label"]))
+    _base_layout(fig, height, bargap=0.35)
+    fig.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.18, x=0, font=dict(size=11)),
+                      margin=dict(l=10, r=20, t=25, b=10))
+    return fig
 
 
 # --------------------------------------------------------------------------- #

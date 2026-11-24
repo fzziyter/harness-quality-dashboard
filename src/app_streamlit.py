@@ -108,7 +108,7 @@ def render_whatif(df: pd.DataFrame, model, compact: bool, key: str) -> None:
 # Pages
 # --------------------------------------------------------------------------- #
 def page_overview(T: dict, df: pd.DataFrame, model) -> None:
-    theme.page_header("Tableau de bord qualité · ligne de faisceaux",
+    theme.page_header("Tableau de bord qualité · ligne d'assemblage",
                       "Où naissent les défauts, où ils fuient, et quels leviers actionner.")
     render_kpis(T["kpis"])
     st.write("")
