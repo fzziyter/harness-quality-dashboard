@@ -29,6 +29,7 @@ FEATURE_COLS: list[str] = [
     "Station_Sub_ID",
     "Wait_P1_P2_min",
     "Wait_P2_P3_min",
+    "Wait_P1_P3_min",
 ]
 
 # Variables liées aux contrôles en ligne (connues avant le test final)
@@ -75,6 +76,7 @@ FEATURE_FAMILY: dict[str, str] = {
     "Station_Sub_ID": "Machine & usure",
     "Wait_P1_P2_min": "Attentes",
     "Wait_P2_P3_min": "Attentes",
+    "Wait_P1_P3_min": "Attentes",
     "Control_Type_P1": "Contrôles",
     "Control_Type_P2": "Contrôles",
     "Control_Type_P3": "Contrôles",
@@ -96,6 +98,7 @@ LABELS_FR: dict[str, str] = {
     "Station_Sub_ID": "Poste sous-assemblage",
     "Wait_P1_P2_min": "Attente P1→P2",
     "Wait_P2_P3_min": "Attente P2→P3",
+    "Wait_P1_P3_min": "Attente P1→P3 (sans P2)",
     "Control_Type_P1": "Contrôle P1",
     "Control_Type_P2": "Contrôle P2",
     "Control_Type_P3": "Contrôle P3",

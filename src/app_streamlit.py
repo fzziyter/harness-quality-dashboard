@@ -115,7 +115,7 @@ def page_overview(T: dict, df: pd.DataFrame, model) -> None:
 
     l, r = st.columns([1.15, 1])
     with l, st.container(border=True):
-        theme.card_header("Carte de propagation", "Flèche = amplification du risque (×) · épaisseur = intensité de propagation")
+        theme.card_header("Carte de propagation", "Flèche = amplification du risque (×) · épaisseur = intensité · pointillé = saut P1 → P3 (sans P2)")
         plot(charts.propagation_map(T["flows"], 300))
     with r, st.container(border=True):
         theme.card_header("Fuite par barrière", "Taux de défauts finaux sur pièces jugées OK (IC 95 %)")
@@ -137,10 +137,12 @@ def page_propagation(T: dict) -> None:
     theme.page_header("Propagation des défauts", "Un défaut en amont augmente-t-il le risque en aval ?")
     with st.container(border=True):
         theme.card_header("Carte de propagation",
-                          "×A = risque de défaut en aval si NOK en amont ÷ risque si OK en amont · pointillé = lien direct P1 → test final")
+                          "×A = risque de défaut en aval si NOK en amont ÷ risque si OK en amont · pointillé = saut P1 → P3 (machine automatique, sans P2)")
         plot(charts.propagation_map(T["flows"], 400))
     theme.note("<b>Lecture :</b> un facteur ×1 signifie aucune propagation ; au-dessus de ×1 (bleu foncé), un défaut amont "
-               "rend le défaut aval plus probable ; sous ×1 (bleu clair), aucun effet de propagation visible.")
+               "rend le défaut aval plus probable ; sous ×1 (bleu clair), aucun effet de propagation visible.<br>"
+               f"<b>Routage :</b> {pct(T['kpis'].get('skip_p2_share_of_reach_p3'))} des faisceaux arrivés en P3 "
+               "n'ont pas traversé P2 (sertissage automatique uniquement) ; l'arc pointillé mesure leur propagation P1 → P3.")
     with st.expander("Voir les transitions détaillées"):
         t = T["transitions"].copy()
         t["prob"] = (t["prob"] * 100).round(1)
@@ -160,7 +162,7 @@ def page_factors(T: dict, df: pd.DataFrame) -> None:
     with r, st.container(border=True):
         theme.card_header("Taux de rebut selon une variable", "Choisissez un facteur pour voir son effet brut")
         options = [c for c in ["Hours_Since_Maintenance", "Crimp_Machine_Lifetime_Hours", "Operator_Experience_Months",
-                               "Hours_Into_Shift", "Wait_P1_P2_min", "Wait_P2_P3_min", "Shift", "Crimping_Mode",
+                               "Hours_Into_Shift", "Wait_P1_P2_min", "Wait_P2_P3_min", "Wait_P1_P3_min", "Shift", "Crimping_Mode",
                                "Poka_Yoke_Active", "Control_Type_P1", "Control_Type_P2", "Control_Type_P3"] if c in df.columns]
         col = st.selectbox("Variable", options, format_func=lambda c: LABELS_FR.get(c, c), label_visibility="collapsed")
         plot(charts.rate_by_bin(df, col, LABELS_FR.get(col, col), FINAL_TEST_COL, 380))

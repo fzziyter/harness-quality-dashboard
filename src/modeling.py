@@ -59,7 +59,8 @@ def _prepare_X(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
     for c in feature_cols:
         if c in CATEGORICAL_FEATURES:
             X[c] = X[c].astype("object").where(X[c].notna(), np.nan)
-            X[c] = X[c].map(lambda v: v if pd.isna(v) else str(v))
+            # Valeur manquante = étape non traversée (ex. P2 sautée) : catégorie explicite
+            X[c] = X[c].map(lambda v: "Non_applicable" if pd.isna(v) else str(v))
     return X
 
 

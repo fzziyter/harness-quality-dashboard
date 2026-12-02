@@ -32,11 +32,13 @@ def _pct(x: float, nd: int = 1) -> str:
 # Carte de propagation
 # --------------------------------------------------------------------------- #
 def propagation_map(flows: pd.DataFrame, height: int = 330) -> go.Figure:
+    """Chaîne P1 -> P2 -> P3 -> Test ; arc pointillé au-dessus de P2 = saut P1 -> P3
+    (faisceaux automatiques passés directement en P3)."""
     fig = go.Figure()
     if flows.empty:
         return _base_layout(fig, height)
 
-    pos = {"P1": (1.2, 3.3), "P2": (4.4, 3.3), "P3": (7.6, 3.3), "TEST_NOK": (9.3, 0.9)}
+    pos = {"P1": (1.2, 2.3), "P2": (4.4, 2.3), "P3": (7.6, 2.3), "TEST_NOK": (9.3, 0.6)}
     names = {"P1": "P1", "P2": "P2", "P3": "P3", "TEST_NOK": "Test"}
     half_w, half_h = 0.7, 0.5
 
@@ -63,11 +65,12 @@ def propagation_map(flows: pd.DataFrame, height: int = 330) -> go.Figure:
         color = edge_color(amp)
         (x0, y0), (x1, y1) = pos[src], pos[dst]
 
-        if r.get("kind") == "direct":
-            # courbe de Bézier : P1 (bas) -> Test (gauche)
-            p0, p2 = np.array([x0, y0 - half_h]), np.array([x1 - half_w, y1])
-            c = np.array([x0 + 0.2, y1 - 0.9])
-            t = np.linspace(0, 1, 60)[:, None]
+        if r.get("kind") == "skip":
+            # arc de Bézier au-dessus de P2 : haut de P1 -> haut de P3
+            p0 = np.array([x0 + 0.2, y0 + half_h])
+            p2 = np.array([x1 - 0.2, y1 + half_h + 0.22])
+            c = np.array([(x0 + x1) / 2, y0 + half_h + 2.2])
+            t = np.linspace(0, 1, 80)[:, None]
             pts = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t**2 * p2
             fig.add_trace(go.Scatter(
                 x=pts[:, 0], y=pts[:, 1], mode="lines", line=dict(width=width, color=color, dash="dot"),
@@ -75,8 +78,10 @@ def propagation_map(flows: pd.DataFrame, height: int = 330) -> go.Figure:
             fig.add_trace(go.Scatter(
                 x=[pts[-1, 0]], y=[pts[-1, 1]], mode="markers", hoverinfo="skip",
                 marker=dict(symbol="arrow", size=13, color=color, angleref="previous")))
-            mid = pts[30]
-            label(mid[0], mid[1] - 0.05, amp, prob)
+            mid = pts[40]
+            label(mid[0], mid[1], amp, prob)
+            fig.add_annotation(x=mid[0], y=mid[1] + 0.5, text="sans P2 (machine automatique)",
+                               showarrow=False, font=dict(size=11, color=SLATE))
         else:
             if dst == "TEST_NOK":
                 a, b = (x0 + 0.25, y0 - half_h), (x1 - half_w * 0.9, y1 + half_h * 0.9)
@@ -99,7 +104,7 @@ def propagation_map(flows: pd.DataFrame, height: int = 330) -> go.Figure:
                            font=dict(color="white", size=15))
 
     fig.update_xaxes(visible=False, range=[0, 10.2], fixedrange=True)
-    fig.update_yaxes(visible=False, range=[-0.2, 4.2], fixedrange=True)
+    fig.update_yaxes(visible=False, range=[-0.1, 4.9], fixedrange=True)
     return _base_layout(fig, height)
 
 
@@ -191,7 +196,10 @@ def importance_bars(factors: pd.DataFrame, height: int = 260, top: int | None = 
 
 def rate_by_bin(df: pd.DataFrame, col: str, label: str, target: str, height: int = 300) -> go.Figure:
     fig = go.Figure()
-    d = df[[col, target]].dropna()
+    d = df[[col, target]].copy()
+    if col == "Control_Type_P2":
+        d[col] = d[col].fillna("Sans P2")      # faisceaux passés directement de P1 à P3
+    d = d.dropna()
     base = d[target].mean()
     if pd.api.types.is_numeric_dtype(d[col]) and d[col].nunique() > 6:
         d["bin"] = pd.qcut(d[col], 5, duplicates="drop")

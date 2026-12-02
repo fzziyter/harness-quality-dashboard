@@ -21,12 +21,15 @@ def build_markov_observed(df_obs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
     test_fail = pd.Series(np.nan, index=df_obs.index)
     test_fail.loc[tested] = df_obs.loc[tested, FINAL_TEST_COL].astype(float)
 
+    # Faisceaux qui sautent P2 (sertissage automatique) : P1 -> P3 direct
+    skip_p2 = reach3 & ~reach2
+
     steps = [
         ("P1", "P2", p1_nok, p2_nok, reach2),
-        ("P2", "P3", p2_nok, p3_nok, reach3),
+        ("P2", "P3", p2_nok, p3_nok, reach2 & reach3),
         ("P3", "TEST_NOK", p3_nok, test_fail, tested),
-        # lien direct (saut) : un défaut P1 se retrouve-t-il au test final ?
-        ("P1", "TEST_NOK", p1_nok, test_fail, tested),
+        # saut : pour les faisceaux sans P2, un défaut P1 se retrouve-t-il en P3 ?
+        ("P1", "P3", p1_nok, p3_nok, skip_p2),
     ]
 
     transitions: list[dict[str, object]] = []
@@ -65,7 +68,9 @@ def build_markov_observed(df_obs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
                 "propagation_prob": float(p1) if pd.notna(p1) else np.nan,
                 "baseline_prob_from_ok": float(p0) if pd.notna(p0) else np.nan,
                 "amplification_ratio": amp,
-                "kind": "direct" if (src, dst) == ("P1", "TEST_NOK") else "chain",
+                "n_source": int(len(sub_s)),
+                "n_source_nok": int((sub_s == 1).sum()),
+                "kind": "skip" if (src, dst) == ("P1", "P3") else "chain",
             }
         )
 

@@ -23,7 +23,11 @@ def compute_observed_kpis(df_obs: pd.DataFrame) -> dict[str, float | int]:
     # Défauts "échappés" : rebutés au test final alors que P1, P2 et P3 étaient OK
     all_ok = (
         (df_obs[PHASE_COLS["P1"]].astype(str).str.strip() == "OK")
-        & (df_obs[PHASE_COLS["P2"]].astype(str).str.strip() == "OK")
+        # P2 « OK » ou non applicable (faisceau passé directement de P1 à P3)
+        & (
+            (df_obs[PHASE_COLS["P2"]].astype(str).str.strip() == "OK")
+            | df_obs[PHASE_COLS["P2"]].isna()
+        )
         & (df_obs[PHASE_COLS["P3"]].astype(str).str.strip() == "OK")
     )
     failed = tested_mask & (df_obs[FINAL_TEST_COL] == 1)
@@ -38,6 +42,8 @@ def compute_observed_kpis(df_obs: pd.DataFrame) -> dict[str, float | int]:
         "n_tested": int(tested_mask.sum()),
         "n_reach_p2": int(reach2.sum()),
         "n_reach_p3": int(reach3.sum()),
+        "n_skip_p2": int((reach3 & ~reach2).sum()),
+        "skip_p2_share_of_reach_p3": float((reach3 & ~reach2).sum() / reach3.sum()) if reach3.any() else float("nan"),
         "n_scrap_inline": scrap_inline,
         "final_reject_rate_tested": float(y_tested.mean()) if len(y_tested) > 0 else float("nan"),
         "p1_observed_nok_rate": float(is_nok_result(df_obs[PHASE_COLS["P1"]]).mean()),

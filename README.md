@@ -1,6 +1,6 @@
 # Pilotage Qualité — Ligne d'assemblage de faisceaux
 
-Tableau de bord Streamlit pour piloter la qualité d'une ligne d'assemblage de faisceaux électriques (phases P1 → P2 → P3 → test électrique final).
+Tableau de bord Streamlit pour piloter la qualité d'une ligne d'assemblage de faisceaux électriques (phases P1 → P2 → P3 → test électrique final ; les faisceaux à sertissage automatique peuvent sauter P2 : P1 → P3).
 Il répond à quatre questions simples :
 
 1. **Où** naissent les défauts, et se propagent-ils d'une phase à l'autre ?
@@ -13,7 +13,7 @@ Il répond à quatre questions simples :
 | Page | Contenu |
 |---|---|
 | **Vue d'ensemble** | 4 KPI (rebut final, défauts P1, fuite estimée, défauts échappés), carte de propagation, fuite par barrière, facteurs clés, mini simulateur |
-| **Propagation** | Carte P1 → P2 → P3 → Test avec facteur d'amplification (×) et probabilités de transition (chaîne de Markov observée) |
+| **Propagation** | Carte P1 → P2 → P3 → Test, plus un arc pointillé P1 → P3 (faisceaux sans P2), avec facteur d'amplification (×) et probabilités de transition (chaîne de Markov observée) |
 | **Facteurs** | Importance des variables (par permutation) et taux de rebut selon la variable choisie |
 | **Barrières** | Fuite apparente de chaque contrôle avec intervalle de confiance à 95 % |
 | **What-if** | Effet de l'activation du poka-yoke et du remplacement de contrôles visuels par des contrôles instrumentés |
@@ -22,7 +22,8 @@ Il répond à quatre questions simples :
 
 - **Rebut final** : part des pièces testées en échec au test électrique.
 - **Fuite estimée** : part des rebuts finaux dont P1, P2 et P3 étaient tous « OK » (défauts non détectés en ligne).
-- **Défauts échappés** : nombre de rebuts finaux dont P1, P2 et P3 étaient tous « OK ».
+- **Défauts échappés** : nombre de rebuts finaux dont P1, P2 et P3 étaient tous « OK » (P2 non applicable compte comme OK pour les faisceaux sans P2).
+- **Routage** : seuls les faisceaux à sertissage automatique peuvent sauter P2 (≈ 30 %). Leurs colonnes P2 sont vides et `Wait_P1_P3_min` donne l'attente avant P3.
 - **Amplification (×A)** : risque de défaut à l'étape suivante si l'étape courante est NOK, divisé par ce même risque si elle est OK. ×1 = pas de propagation.
 
 ## Modèle
@@ -38,7 +39,7 @@ Il répond à quatre questions simples :
 
 ```text
 ├── data/
-│   └── harness_observed.csv        # données observées (10 000 faisceaux)
+│   └── harness_observed.csv        # données observées (10 000 faisceaux, 29 colonnes)
 ├── models/
 │   ├── rf_model.joblib             # modèle Random Forest sauvegardé
 │   └── model_card.json             # métriques et hyperparamètres
